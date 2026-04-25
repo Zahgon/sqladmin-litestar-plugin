@@ -79,24 +79,7 @@ class SQLAdminPlugin(InitPluginProtocol):
         self.admin.admin.router.redirect_slashes = False
 
     def on_app_init(self, app_config: AppConfig) -> AppConfig:
-        for view in self.views:
-            self.admin.add_view(view)
-
-        mount_path = self.admin.base_url.rstrip("/")
-
-        @asgi(mount_path, is_mount=True)
-        async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
-            """Wrapper for the SQLAdmin app.
-
-            Performs, and unwinds, the necessary scope modifications for the SQLAdmin app.
-            """
-            try:
-                await self.starlette_app(_prepare_scope(scope, mount_path), receive, send)  # type: ignore[arg-type]
-            except Exception:
-                logger.exception("Error raised from SQLAdmin app")
-
-        app_config.route_handlers.append(wrapped_app)
-        return app_config
+        pass
 
 
 class PathFixMiddleware:
@@ -134,12 +117,10 @@ class PathFixMiddleware:
         scope["raw_path"] = scope["path"].encode("utf-8")
 
         def reset_paths() -> None:
-            scope["path"] = orig_path
-            scope["raw_path"] = orig_raw
+            pass
 
         async def send_wrapper(message: Any) -> None:
-            reset_paths()
-            await send(message)
+            pass
 
         try:
             await self.app(scope, receive, send_wrapper)
@@ -168,6 +149,4 @@ def _prepare_scope(scope: Scope, mount_path: str) -> Scope:
     Yields:
         The patched scope.
     """
-    copied_scope = cast("Scope", dict(scope))
-    copied_scope["path"] = f"{mount_path}{scope['path']}"
-    return copied_scope
+    pass
